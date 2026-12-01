@@ -27,3 +27,33 @@
 - **Backend**: Next.js API Routes
 - **Database**: PostgreSQL, Prisma ORM
 - **Authentication**: NextAuth.js
+
+## Getting Started / Local Development
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- A running PostgreSQL instance
+
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/mockmates"
+NEXTAUTH_SECRET="your-generated-secret"
+NEXTAUTH_URL="http://localhost:3000"
+```
+
+### Setup
+
+```bash
+npm install
+npx prisma migrate dev
+npm run dev
+```
+
+### Database & API Overview
+
+- **Prisma models**: `User`, `Profile`, `Swipe`, `Match`, `Message`
+- **API routes** live under `src/app/api/...` (e.g. `auth`, `profile`, `swipe`, `matches`, `messages`)
