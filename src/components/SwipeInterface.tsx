@@ -24,9 +24,10 @@ interface User {
 interface SwipeInterfaceProps {
   potentialMatches: User[]
   currentUserId: string
+  isLoading?: boolean
 }
 
-export default function SwipeInterface({ potentialMatches, currentUserId }: SwipeInterfaceProps) {
+export default function SwipeInterface({ potentialMatches, currentUserId, isLoading = false }: SwipeInterfaceProps) {
   const router = useRouter()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isAnimating, setIsAnimating] = useState(false)
@@ -68,11 +69,39 @@ export default function SwipeInterface({ potentialMatches, currentUserId }: Swip
     }, 300)
   }
 
+  if (isLoading) {
+    return (
+      <div
+        className="bg-white rounded-2xl shadow-xl p-6 animate-pulse"
+        style={{ height: '600px' }}
+      >
+        <div className="h-full flex flex-col">
+          <div className="h-8 w-48 bg-gray-200 rounded mb-4" />
+          <div className="h-4 w-full bg-gray-200 rounded mb-3" />
+          <div className="h-4 w-5/6 bg-gray-200 rounded mb-3" />
+          <div className="h-4 w-2/3 bg-gray-200 rounded mb-8" />
+          <div className="space-y-3">
+            <div className="h-4 w-3/4 bg-gray-200 rounded" />
+            <div className="h-4 w-1/2 bg-gray-200 rounded" />
+            <div className="h-4 w-2/3 bg-gray-200 rounded" />
+            <div className="h-4 w-3/5 bg-gray-200 rounded" />
+          </div>
+          <div className="flex gap-4 pt-4 mt-auto">
+            <div className="flex-1 h-12 bg-gray-200 rounded-lg" />
+            <div className="flex-1 h-12 bg-gray-200 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (currentIndex >= potentialMatches.length) {
     return (
       <div className="text-center py-16">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">No more profiles!</h2>
-        <p className="text-gray-600 mb-8">Check back later for new potential matches.</p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          No more mock mates found in your area — check back later!
+        </h2>
+        <p className="text-gray-600 mb-8">New profiles are added as more people join.</p>
         <button
           onClick={() => router.push('/matches')}
           className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
