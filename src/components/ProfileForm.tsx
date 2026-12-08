@@ -26,6 +26,8 @@ interface ProfileFormProps {
 export default function ProfileForm({ user, profile }: ProfileFormProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [successMessage, setSuccessMessage] = useState('')
   const [formData, setFormData] = useState({
     name: user.name || '',
     bio: profile?.bio || '',
@@ -39,8 +41,32 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
     githubUrl: profile?.githubUrl || ''
   })
 
+  const MAX_BIO_LENGTH = 300
+
+  const validate = () => {
+    const nextErrors: Record<string, string> = {}
+    if (!formData.experience.trim()) {
+      nextErrors.experience = 'Please select your experience level'
+    }
+    if (!formData.industry.trim()) {
+      nextErrors.industry = 'Please select your industry'
+    }
+    if (!formData.timezone.trim()) {
+      nextErrors.timezone = 'Please select your timezone'
+    }
+    if (formData.bio.length > MAX_BIO_LENGTH) {
+      nextErrors.bio = `Bio must be ${MAX_BIO_LENGTH} characters or fewer`
+    }
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setSuccessMessage('')
+    if (!validate()) {
+      return
+    }
     setIsLoading(true)
 
     try {
@@ -56,21 +82,40 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
       })
 
       if (response.ok) {
+        setSuccessMessage('Profile saved successfully')
         router.refresh()
+      } else {
+        setErrors(prev => ({ ...prev, form: 'Failed to save profile. Please try again.' }))
       }
     } catch (error) {
       console.error('Error updating profile:', error)
+      setErrors(prev => ({ ...prev, form: 'Failed to save profile. Please try again.' }))
     } finally {
       setIsLoading(false)
     }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target
     setFormData(prev => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [name]: value
     }))
+    if (errors[name]) {
+      setErrors(prev => {
+        const next = { ...prev }
+        delete next[name]
+        return next
+      })
+    }
   }
+
+  const fieldError = (name: string) =>
+    errors[name] ? (
+      <p className="mt-1 text-sm text-red-600" role="alert">
+        {errors[name]}
+      </p>
+    ) : null
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -99,9 +144,16 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
           value={formData.bio}
           onChange={handleChange}
           rows={4}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          maxLength={MAX_BIO_LENGTH}
+          className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.bio ? 'border-red-500' : ''}`}
           placeholder="Tell us about yourself and what you're looking for in a mock interview partner..."
         />
+        <div className="flex items-start justify-between">
+          {fieldError('bio')}
+          <p className={`mt-1 text-xs ${formData.bio.length > MAX_BIO_LENGTH ? 'text-red-600' : 'text-gray-500'}`}>
+            {formData.bio.length}/{MAX_BIO_LENGTH}
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -114,13 +166,14 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
             name="experience"
             value={formData.experience}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.experience ? 'border-red-500' : ''}`}
           >
             <option value="">Select experience level</option>
             <option value="Entry Level">Entry Level (0-2 years)</option>
             <option value="Mid Level">Mid Level (3-5 years)</option>
             <option value="Senior Level">Senior Level (6+ years)</option>
           </select>
+          {fieldError('experience')}
         </div>
 
         <div>
@@ -132,7 +185,7 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
             name="industry"
             value={formData.industry}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.industry ? 'border-red-500' : ''}`}
           >
             <option value="">Select industry</option>
             <option value="Technology">Technology</option>
@@ -142,6 +195,7 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
             <option value="Marketing">Marketing</option>
             <option value="Other">Other</option>
           </select>
+          {fieldError('industry')}
         </div>
       </div>
 
@@ -185,7 +239,7 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
             name="timezone"
             value={formData.timezone}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.timezone ? 'border-red-500' : ''}`}
           >
             <option value="">Select timezone</option>
             <option value="UTC-12">UTC-12</option>
@@ -214,6 +268,7 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
             <option value="UTC+11">UTC+11</option>
             <option value="UTC+12">UTC+12</option>
           </select>
+          {fieldError('timezone')}
         </div>
       </div>
 
@@ -267,6 +322,18 @@ export default function ProfileForm({ user, profile }: ProfileFormProps) {
           />
         </div>
       </div>
+
+      {errors.form && (
+        <p className="text-sm text-red-600" role="alert">
+          {errors.form}
+        </p>
+      )}
+
+      {successMessage && (
+        <p className="rounded-md bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700" role="status">
+          {successMessage}
+        </p>
+      )}
 
       <button
         type="submit"
