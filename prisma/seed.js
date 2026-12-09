@@ -94,14 +94,16 @@ async function main() {
     update: { isMatched: true },
     create: { senderId: grace.id, receiverId: ada.id, isMatched: true },
   });
-  await prisma.message.create({
-    data: {
-      senderId: ada.id,
-      receiverId: grace.id,
-      content:
-        "Hi Grace! Want to run a mock system design interview this weekend?",
-    },
+  const greeting =
+    "Hi Grace! Want to run a mock system design interview this weekend?";
+  const existing = await prisma.message.findFirst({
+    where: { senderId: ada.id, receiverId: grace.id, content: greeting },
   });
+  if (!existing) {
+    await prisma.message.create({
+      data: { senderId: ada.id, receiverId: grace.id, content: greeting },
+    });
+  }
 
   console.log(
     `Seeded ${created.length} users (password: ${SEED_PASSWORD}), their profiles, a mutual match and a starter message.`
