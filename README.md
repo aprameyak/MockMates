@@ -50,6 +50,7 @@ NEXTAUTH_URL="http://localhost:3000"
 ```bash
 npm install
 npx prisma migrate dev
+npx prisma db seed   # optional: loads sample users, profiles, a match and a message
 npm run dev
 ```
 
@@ -57,3 +58,15 @@ npm run dev
 
 - **Prisma models**: `User`, `Profile`, `Swipe`, `Match`, `Message`
 - **API routes** live under `src/app/api/...` (e.g. `auth`, `profile`, `swipe`, `matches`, `messages`)
+
+### Seeding Mock Data
+
+The repo ships a seed script (`prisma/seed.js`) that creates three demo accounts — `ada@example.com`, `grace@example.com` and `alan@example.com` — each with a filled-in interview profile. All three use the password `password123`. It also creates one mutual match (Ada ↔ Grace) and a starter message so the swipe, match and chat flows work immediately.
+
+Run it with:
+
+```bash
+npx prisma db seed
+```
+
+The script is idempotent: users and profiles are upserted by email, so re-running it refreshes the sample data without creating duplicates.
